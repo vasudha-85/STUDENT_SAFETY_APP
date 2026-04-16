@@ -26,10 +26,11 @@ class LoginScreen extends StatelessWidget {
             ElevatedButton(
               child: Text("Login"),
               onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => HomeScreen()),
-                );
+               Navigator.pushReplacement(
+  context,
+  MaterialPageRoute(builder: (_) => MainScreen()),
+);
+
               },
             )
           ],
