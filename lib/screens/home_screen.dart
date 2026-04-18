@@ -1,59 +1,92 @@
 import 'package:flutter/material.dart';
+import '../services/api_service.dart';
 
-class HomeScreen extends StatelessWidget {
-  final String studentName = "Rahul";
-  final String studentClass = "8th Grade";
-  final String currentRoom = "Room 204";
-  final String previousRoom = "Room 201";
+class HomeScreen extends StatefulWidget {
+  final Map student;
+
+  const HomeScreen({super.key, required this.student});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+
+  String currentRoom = "Loading...";
+  String previousRoom = "-";
+
+  @override
+  void initState() {
+    super.initState();
+    loadLocation();
+  }
+
+  void loadLocation() async {
+    String newLocation =
+        await ApiService.getLocation(widget.student["student_id"]);
+
+    setState(() {
+      previousRoom = currentRoom;
+      currentRoom = newLocation;
+    });
+
+    // 🔁 auto refresh every 5 sec (optional)
+    Future.delayed(const Duration(seconds: 5), loadLocation);
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("Student Tracker"),
+        title: const Text("Student Tracker"),
         backgroundColor: Colors.indigo,
       ),
       body: Padding(
-        padding: EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
 
-            // 👤 Student Info Card
+            // 👤 Student Info (DYNAMIC)
             Card(
-              elevation: 4,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12)),
               child: ListTile(
-                leading: CircleAvatar(
-                  radius: 25,
+                leading: const CircleAvatar(
                   child: Icon(Icons.person),
                 ),
-                title: Text(studentName,
-                    style: TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: Text("Class: $studentClass"),
+                title: Text(widget.student["name"]),
+                subtitle: Text("Class: ${widget.student["class"]}"),
               ),
             ),
 
-            SizedBox(height: 20),
+            const SizedBox(height: 20),
 
-            // 📍 Movement Tracker
+            // 📍 CURRENT ROOM
             Card(
-              elevation: 4,
               child: ListTile(
-                leading: Icon(Icons.sync_alt, color: Colors.blue),
-                title: Text("Movement"),
+                leading: const Icon(Icons.location_on, color: Colors.red),
+                title: const Text("Current Location"),
+                subtitle: Text(currentRoom),
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            // 🔄 MOVEMENT TRACK
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.sync_alt, color: Colors.blue),
+                title: const Text("Movement"),
                 subtitle: Text("$previousRoom ➝ $currentRoom"),
               ),
             ),
 
-            SizedBox(height: 20),
+            const SizedBox(height: 20),
 
-            // 🗺 Mini Campus View (UI only)
-            Text("Campus View",
+            // 🗺 UI Layout
+            const Text("Campus View",
                 style: TextStyle(fontWeight: FontWeight.bold)),
 
-            SizedBox(height: 10),
+            const SizedBox(height: 10),
 
             Container(
               height: 150,
@@ -61,20 +94,8 @@ class HomeScreen extends StatelessWidget {
                 color: Colors.grey[200],
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Stack(
-                children: [
-                  Center(child: Text("School Layout")),
-
-                  // 🔴 Student Dot
-                  Positioned(
-                    top: 60,
-                    left: 120,
-                    child: CircleAvatar(
-                      radius: 8,
-                      backgroundColor: Colors.red,
-                    ),
-                  ),
-                ],
+              child: const Center(
+                child: Text("School Layout"),
               ),
             ),
           ],

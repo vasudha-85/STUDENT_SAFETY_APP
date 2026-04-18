@@ -4,18 +4,29 @@ import 'map_screen.dart';
 import 'profile_screen.dart';
 
 class MainScreen extends StatefulWidget {
+  final Map<String, dynamic> student;
+
+  const MainScreen({super.key, required this.student});
+
   @override
-  _MainScreenState createState() => _MainScreenState();
+  State<MainScreen> createState() => _MainScreenState();
 }
 
 class _MainScreenState extends State<MainScreen> {
   int currentIndex = 0;
 
-  final screens = [
-    HomeScreen(),
-    MapScreen(lat: 17.0, lng: 78.0),
-    ProfileScreen(),
-  ];
+  late final List<Widget> screens;
+
+  @override
+  void initState() {
+    super.initState();
+
+    screens = [
+       HomeScreen(student: widget.student),
+      MapScreen(lat: 17.0, lng: 78.0),
+      ProfileScreen(student: widget.student),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -23,13 +34,12 @@ class _MainScreenState extends State<MainScreen> {
       body: screens[currentIndex],
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: currentIndex,
-        selectedItemColor: Colors.blue,
         onTap: (index) {
           setState(() {
             currentIndex = index;
           });
         },
-        items: [
+        items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: "Home"),
           BottomNavigationBarItem(icon: Icon(Icons.map), label: "Map"),
           BottomNavigationBarItem(icon: Icon(Icons.person), label: "Profile"),
